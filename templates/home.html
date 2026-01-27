@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center mt-5">
+    <div class="jumbotron">
+        <h1 class="display-4 fw-bold text-primary">Modern Banking Reimagined</h1>
+        <p class="lead">Secure, Fast, and Reliable Banking Management System for the Future.</p>
+        <hr class="my-4">
+        <p>Manage your transactions, view your balance, and transfer funds with ease.</p>
+        <div class="mt-4">
+            <a class="btn btn-primary btn-lg px-5 me-2" href="{{ url_for('register') }}" role="button">Get Started</a>
+            <a class="btn btn-outline-secondary btn-lg px-5" href="{{ url_for('login') }}" role="button">Login</a>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-4">
+            <div class="card border-0">
+                <div class="card-body">
+                    <h2 class="h5 fw-bold">🚀 Fast Transactions</h2>
+                    <p class="text-muted">Instant deposits and withdrawals.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0">
+                <div class="card-body">
+                    <h2 class="h5 fw-bold">🔒 Secure Storage</h2>
+                    <p class="text-muted">Industry standard encryption.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0">
+                <div class="card-body">
+                    <h2 class="h5 fw-bold">📊 Visual Insights</h2>
+                    <p class="text-muted">Track your spending with graphs.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
