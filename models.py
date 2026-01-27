@@ -1,5 +1,5 @@
 from datetime import datetime
-from app import db, login_manager
+from extensions import db, login_manager
 from flask_login import UserMixin
 
 @login_manager.user_loader
@@ -11,6 +11,7 @@ class User(db.Model, UserMixin):
     username = db.Column(db.String(20), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     password = db.Column(db.String(60), nullable=False)
+    access_token = db.Column(db.String(32), unique=True, nullable=False, default='')
     balance = db.Column(db.Integer, nullable=False, default=0)
     transactions = db.relationship('Transaction', backref='author', lazy=True)
 

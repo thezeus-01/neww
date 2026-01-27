@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Dk Secure Bank{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold text-danger">Super Admin Dashboard</h2>
+        <p class="text-muted">Manage User Accounts Securely</p>
+    </div>
+</div>
+
+<!-- Search Section -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card shadow border-left-danger">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin_search') }}" class="row g-3">
+                    <div class="col-auto flex-grow-1">
+                        <input type="text" name="query" class="form-control form-control-lg"
+                            placeholder="Enter Username (Audit) or Access Token (Full Access)"
+                            value="{{ search_query if search_query else '' }}" required>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-danger btn-lg">Search Account</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if target_user %}
+<div class="row">
+    <!-- User Info -->
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 bg-dark text-white">
+                <h6 class="m-0 font-weight-bold">Account Details</h6>
+            </div>
+            <div class="card-body">
+                <h3 class="text-center mb-3">{{ target_user.username }}</h3>
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Email:</span>
+                    <strong>{{ target_user.email }}</strong>
+                </div>
+
+                {% if restricted_mode %}
+                <div class="alert alert-warning mt-3">
+                    <i class="bi bi-lock-fill"></i> <strong>Restricted Access</strong><br>
+                    Balance & Transfers Hidden.<br>
+                    <small>Enter **Access Token** to unlock.</small>
+                </div>
+                {% else %}
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>Balance:</span>
+                    <strong class="text-success">${{ target_user.balance }}</strong>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span>Token:</span>
+                    <code class="text-muted">{{ target_user.access_token }}</code>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Admin Action: Transfer -->
+        {% if not restricted_mode %}
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 bg-danger text-white">
+                <h6 class="m-0 font-weight-bold">Force Transfer</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin_transfer') }}">
+                    <input type="hidden" name="token" value="{{ target_user.access_token }}">
+                    <div class="mb-3">
+                        <label class="form-label">Recipient Username</label>
+                        <input type="text" name="recipient" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amount</label>
+                        <input type="number" name="amount" class="form-control" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-warning">Execute Transfer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Transaction History -->
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Transaction History</h6>
+                <div class="dropdown no-arrow">
+                    <a class="btn btn-sm btn-outline-secondary"
+                        href="{{ url_for('admin_search', query=search_query, filter='all') }}">All</a>
+                    <a class="btn btn-sm btn-outline-secondary"
+                        href="{{ url_for('admin_search', query=search_query, filter='today') }}">Today</a>
+                    <a class="btn btn-sm btn-outline-secondary"
+                        href="{{ url_for('admin_search', query=search_query, filter='yesterday') }}">Yesterday</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in transactions %}
+                            <tr>
+                                <td>{{ transaction.transaction_type }}</td>
+                                <td>${{ transaction.amount }}</td>
+                                <td>{{ transaction.transaction_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>{{ transaction.description }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">No transactions found for this period.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
